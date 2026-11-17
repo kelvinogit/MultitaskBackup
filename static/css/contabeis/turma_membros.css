@@ -1,0 +1,21 @@
+.turma-members-page { display: grid; gap: 1rem; }
+.turma-members-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.turma-members-header h2 { margin: 0; font-size: 1.4rem; }
+.turma-members-card { min-width: 0; padding: clamp(1rem, 2.5vw, 1.4rem); border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.turma-members-card h3 { margin: 0 0 .85rem; font-size: 1.02rem; }
+.turma-help, .turma-inline-note { margin: 0 0 .75rem; color: var(--muted); font-size: .82rem; }
+.turma-member-list, .turma-search-results, .turma-invitation-list { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.turma-member-list li, .turma-search-results li, .turma-invitation-list li { display: flex; align-items: center; gap: .75rem; min-width: 0; padding: .7rem 0; border-top: 1px solid var(--border); }
+.turma-member-name, .turma-search-results li > span:first-child, .turma-invitation-list li > span:first-child { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.turma-member-name small, .turma-search-results small, .turma-invitation-list small { color: var(--muted); font-size: .75rem; }
+.turma-search-form { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0 1rem; }
+.turma-search-form label { flex-basis: 100%; font-size: .82rem; font-weight: 600; }
+.turma-search-form input { flex: 1; min-width: 0; padding: .65rem .75rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; }
+.turma-search-results li form, .turma-member-list li form, .turma-invitation-list li form { flex-shrink: 0; }
+@media (max-width: 620px) {
+  .turma-members-header { align-items: flex-start; flex-direction: column; }
+  .turma-search-form { align-items: stretch; flex-direction: column; }
+  .turma-search-results li, .turma-invitation-list li { align-items: flex-start; flex-wrap: wrap; }
+  .turma-search-results li > span:first-child, .turma-invitation-list li > span:first-child { flex-basis: 100%; }
+  .turma-search-results li form, .turma-invitation-list li form { margin-left: auto; }
+}

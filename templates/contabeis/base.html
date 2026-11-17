@@ -7,6 +7,8 @@
   <title>{% block title %}ContábilHub{% endblock %} | Cerne</title>
 
   <link rel="stylesheet" href="{% static 'css/contabeis/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/contabeis/turmas.css' %}">
+  <link rel="stylesheet" href="{% static 'css/contabeis/notificacoes_turmas.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -39,6 +41,25 @@
          class="nav-item {% if request.resolver_match.url_name == 'calendario' %}is-active{% endif %}">
         <span class="nav-icon">▦</span>
         Calendário
+      </a>
+
+      <a href="{% url 'core:turmas_list' %}"
+         class="nav-item {% if request.resolver_match.url_name == 'turmas_list' or request.resolver_match.url_name == 'turma_create' or request.resolver_match.url_name == 'turma_detail' or request.resolver_match.url_name == 'turma_edit' or request.resolver_match.url_name == 'turma_membros' %}is-active{% endif %}">
+        <span class="nav-icon">▤</span>
+        Turmas
+      </a>
+
+      <a href="{% url 'core:convites_turmas' %}"
+         class="nav-item {% if request.resolver_match.url_name == 'convites_turmas' or request.resolver_match.url_name == 'convite_responder' %}is-active{% endif %}">
+        <span class="nav-icon">✓</span>
+        Convites
+      </a>
+
+      <a href="{% url 'core:notificacoes_turmas' %}"
+         class="nav-item {% if request.resolver_match.url_name == 'notificacoes_turmas' or request.resolver_match.url_name == 'notificacao_marcar_lida' %}is-active{% endif %}">
+        <span class="nav-icon">♧</span>
+        Notificações
+        <span class="nav-count" data-unread-count hidden>0</span>
       </a>
 
       <a href="{% url 'core:atividade_list' %}"
@@ -105,7 +126,23 @@
     </section>
   </main>
 
+  <div class="notificacao-toast" data-notification-toast hidden role="status" aria-live="polite" aria-atomic="true">
+    <a class="notificacao-toast-link" data-notification-toast-link href="{% url 'core:notificacoes_turmas' %}">
+      <strong data-notification-toast-title></strong>
+      <span data-notification-toast-message></span>
+    </a>
+    <button class="notificacao-toast-close" type="button" data-notification-toast-close aria-label="Fechar aviso">×</button>
+  </div>
+  <span hidden data-csrf-source>{% csrf_token %}</span>
+  <div hidden data-notification-socket
+       data-enabled="{{ realtime_notifications_enabled|yesno:'true,false' }}"
+       data-user-id="{{ request.user.pk }}"
+       data-socket-path="/ws/agro/notificacoes/"
+       data-notifications-url="{% url 'core:notificacoes_turmas' %}"
+       data-unread-url="{% url 'core:notificacoes_contagem' %}"
+       data-unread-count="0"></div>
   <script src="{% static 'js/contabeis/base.js' %}"></script>
+  <script src="{% static 'js/contabeis/notificacoes_turmas.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,31 @@
+.turma-messages { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.turma-message { padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.turma-message--success { border-color: #a9cfad; color: #245d31; background: #edf7ec; }
+.turma-message--error { border-color: #e8b5a8; color: #8a3026; background: #fff0ec; }
+.turma-message--info { border-color: #b9d3df; color: #28556a; background: #eef7fb; }
+.turmas-primary-button, .turmas-secondary-button, .turma-danger-button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.55rem; padding: .6rem .9rem; border: 1px solid transparent; border-radius: 10px; font: 600 .84rem Inter, Arial, sans-serif; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.turmas-primary-button { color: #17473c; border-color: #b6d7ce; background: #dff1ed; }
+.turmas-primary-button:hover:not(:disabled) { border-color: #91c0b4; background: #cce8e0; }
+.turmas-secondary-button { color: var(--navy); border-color: var(--border); background: #fff; }
+.turmas-secondary-button:hover { border-color: var(--green); background: #e6f2ef; }
+.turma-danger-button { color: #87362e; border-color: #e9c1ba; background: #fff0ed; }
+.turma-danger-button:hover:not(:disabled) { border-color: #d99b91; background: #fbe1dc; }
+.turmas-primary-button:active:not(:disabled), .turmas-secondary-button:active, .turma-danger-button:active:not(:disabled) { transform: translateY(1px); }
+.turmas-primary-button:disabled, .turma-danger-button:disabled { color: #59665c; border-color: var(--border); background: #edf0eb; cursor: not-allowed; }
+.turmas-primary-button:focus-visible, .turmas-secondary-button:focus-visible, .turma-danger-button:focus-visible { outline: 3px solid rgba(35,130,106,.3); outline-offset: 2px; }
+.turmas-primary-button[aria-busy="true"]::after, .turma-danger-button[aria-busy="true"]::after { width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; content: ""; animation: turma-spin .7s linear infinite; }
+.turma-status { display: inline-flex; align-items: center; padding: .22rem .6rem; border-radius: 999px; color: #31543a; background: #e6f2ef; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.turma-status--arquivada, .turma-status--cancelado, .turma-status--expirado { color: #6b6251; background: #eee9dd; }
+.turma-status--pendente { color: #805d17; background: #f7efd9; }
+.turma-status--recusado { color: #863b32; background: #f9e5df; }
+.turma-status--aceito { color: #245d31; background: #e2f1df; }
+.turma-account-status { display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 50%; background: var(--green); }
+.turma-search-feedback[hidden], .nav-count[hidden] { display: none !important; }
+.turma-search-feedback[data-state="loading"]::before { display: inline-block; width: .75rem; height: .75rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; content: ""; vertical-align: -.1rem; animation: turma-spin .7s linear infinite; }
+.turma-search-feedback[data-state="error"] { color: #87362e; }
+.turma-search-identity { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.turma-search-identity small { color: var(--muted); font-size: .75rem; }
+.turma-invite-result-form { flex-shrink: 0; }
+.nav-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; place-items: center; margin-left: auto; padding: 0 .3rem; border-radius: 999px; color: #fff; background: var(--green); font-size: .7rem; font-weight: 700; }
+@keyframes turma-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .turmas-primary-button, .turmas-secondary-button, .turma-danger-button { transition: none; } .turmas-primary-button[aria-busy="true"]::after, .turma-danger-button[aria-busy="true"]::after, .turma-search-feedback[data-state="loading"]::before { animation: none; } }

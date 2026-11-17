@@ -1,0 +1,50 @@
+{% extends 'contabeis/base.html' %}
+{% load static %}
+
+{% block title %}Notificações{% endblock %}
+{% block page_title %}Notificações{% endblock %}
+
+{% block content %}
+<section class="notificacoes-page">
+  {% include 'contabeis/_turma_messages.html' %}
+  <header class="notificacoes-header">
+    <p class="turmas-eyebrow">Atualizações</p>
+    <h2>Notificações</h2>
+    <p>Convites, respostas e alterações nas turmas das quais você participa.</p>
+    {% if notificacoes_nao_lidas %}
+    <form method="post" action="{% url 'core:notificacoes_marcar_todas_lidas' %}" data-mark-all-notifications>
+      {% csrf_token %}<button class="turmas-secondary-button" type="submit">Marcar todas como lidas</button>
+    </form>
+    {% endif %}
+    <p class="notificacao-feedback" data-notification-feedback role="status" aria-live="polite" hidden></p>
+  </header>
+
+  {% if notificacoes %}
+  <ul class="notificacao-list">
+    {% for notificacao in notificacoes %}
+    <li class="notificacao-item{% if not notificacao.lida %} is-unread{% endif %}">
+      <div class="notificacao-copy">
+        <span class="notificacao-dot" aria-hidden="true"></span>
+        <div><h3>{{ notificacao.titulo }}</h3><p>{{ notificacao.mensagem }}</p>
+          {% if notificacao.remetente %}<small>Por {{ notificacao.remetente.nome }}</small>{% endif %}
+          <small>{{ notificacao.criada_em|date:'d/m/Y H:i' }}</small>
+        </div>
+      </div>
+      <div class="notificacao-actions">
+        <form method="post" action="{% url 'core:notificacao_abrir' notificacao.pk %}">
+          {% csrf_token %}<button class="turmas-secondary-button" type="submit">Abrir</button>
+        </form>
+        {% if not notificacao.lida %}
+        <form method="post" action="{% url 'core:notificacao_marcar_lida' notificacao.pk %}">
+          {% csrf_token %}<button class="notificacao-read-button" type="submit" data-disable-submit>Marcar como lida</button>
+        </form>
+        {% else %}<span class="notificacao-read-label">Lida</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="notificacoes-empty"><h3>Nenhuma notificação</h3><p>Quando houver novidades nas suas turmas, elas aparecerão aqui.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

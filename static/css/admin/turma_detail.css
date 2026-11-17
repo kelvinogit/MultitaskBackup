@@ -1,0 +1,68 @@
+.turma-detail-page { display: grid; gap: 1rem; }
+.turma-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(120deg, #fff, #e7f1eb); }
+.turma-detail-header h2 { margin: 0 0 .4rem; font-size: 1.5rem; overflow-wrap: anywhere; }
+.turma-detail-header p:not(.turmas-eyebrow) { max-width: 70ch; color: var(--ink-600); overflow-wrap: anywhere; }
+.turma-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 1rem; align-items: start; }
+.turma-detail-card { min-width: 0; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); }
+.turma-detail-card h3 { margin: 0 0 .85rem; font-size: 1.05rem; }
+.turma-detail-card > p { margin: .55rem 0; color: var(--ink-600); overflow-wrap: anywhere; }
+.turma-detail-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.turma-detail-card form { margin-top: .9rem; }
+.turma-section-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.turma-section-heading span { display: grid; min-width: 1.7rem; height: 1.7rem; place-items: center; border-radius: 50%; color: var(--green-900); background: #e7f1eb; font-size: .8rem; font-weight: 700; }
+.turma-member-list, .turma-invitation-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.turma-member-list li { display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .65rem 0; border-top: 1px solid var(--line); }
+.turma-avatar { display: grid; flex: 0 0 2.3rem; width: 2.3rem; height: 2.3rem; place-items: center; border-radius: 50%; color: #fff; background: var(--green-accent); font-weight: 700; }
+.turma-member-list li > span:last-child { display: grid; min-width: 0; }
+.turma-member-list small { color: var(--ink-600); font-size: .75rem; }
+.mural-panel { display: grid; gap: 1rem; min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); }
+.mural-panel [hidden] { display: none !important; }
+.mural-heading, .mural-post-header, .mural-comment-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+.mural-heading h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.mural-heading p:not(.turmas-eyebrow) { margin: 0; color: var(--ink-600); }
+.mural-count, .mural-pinned-label { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; color: var(--green-900); background: #e7f1eb; font-size: .78rem; font-weight: 700; }
+.mural-composer { display: grid; gap: .9rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fbfcfa; }
+.mural-composer > summary, .mural-inline-edit > summary, .mural-reply > summary { display: inline-flex; width: fit-content; cursor: pointer; }
+.mural-composer[open] > summary { margin-bottom: .2rem; }
+.mural-form, .mural-field { display: grid; gap: .45rem; min-width: 0; }
+.mural-form { gap: .8rem; }
+.mural-field label, .mural-comment-form label, .mural-reply label { color: var(--ink-900); font-size: .84rem; font-weight: 700; }
+.mural-field input, .mural-field select, .mural-field textarea, .mural-comment-form textarea, .mural-reply textarea, .mural-inline-edit textarea, .mural-inline-edit input, .mural-inline-edit select { width: 100%; max-width: 100%; min-height: 2.7rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-900); background: #fff; font: inherit; }
+.mural-field textarea, .mural-comment-form textarea, .mural-reply textarea, .mural-inline-edit textarea { resize: vertical; }
+.mural-field input:focus-visible, .mural-field select:focus-visible, .mural-field textarea:focus-visible, .mural-comment-form textarea:focus-visible, .mural-reply textarea:focus-visible, .mural-inline-edit textarea:focus-visible, .mural-inline-edit input:focus-visible, .mural-inline-edit select:focus-visible { outline: 3px solid color-mix(in srgb, var(--green-accent) 35%, transparent); outline-offset: 1px; border-color: var(--green-accent); }
+.mural-readonly-note { margin: 0; padding: .85rem 1rem; border-radius: var(--radius-sm); color: var(--ink-600); background: #e7f1eb; }
+.mural-filters { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(170px, .55fr) auto auto; align-items: end; gap: .65rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.mural-clear-filter { padding: .65rem .25rem; color: var(--green-800); font-size: .86rem; font-weight: 700; }
+.mural-feed { display: grid; gap: 1rem; min-width: 0; }
+.mural-post { min-width: 0; padding: clamp(.9rem, 2vw, 1.25rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; scroll-margin-top: 1rem; }
+.mural-post--pinned { border-color: #d8a94b; box-shadow: inset 4px 0 #d8a94b; }
+.mural-author { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.mural-author > span:last-child { display: grid; min-width: 0; }
+.mural-author strong, .mural-author small { overflow-wrap: anywhere; }
+.mural-author small, .mural-comment time { color: var(--ink-600); font-size: .76rem; }
+.mural-post h3 { margin: 1rem 0 .5rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+.mural-post-content { margin-top: .8rem; color: var(--ink-900); line-height: 1.6; overflow-wrap: anywhere; }
+.mural-external-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .8rem; color: var(--green-800); font-weight: 700; overflow-wrap: anywhere; }
+.mural-file-link { display: inline-flex; max-width: 100%; margin-top: .65rem; padding: .55rem .75rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--green-800); background: #f6f8f4; font-weight: 700; overflow-wrap: anywhere; }
+.mural-post-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem; margin-top: .9rem; }
+.mural-post-actions form, .mural-comment form { margin: 0; }
+.mural-inline-edit, .mural-reply { display: grid; gap: .6rem; margin-top: .65rem; color: var(--green-800); font-size: .85rem; font-weight: 700; }
+.mural-comments { display: grid; gap: .65rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.mural-comments h4 { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: .92rem; }
+.mural-comments h4 span { color: var(--ink-600); font-size: .8rem; }
+.mural-comment { min-width: 0; padding: .8rem; border-radius: var(--radius-sm); background: #f6f8f4; scroll-margin-top: 1rem; }
+.mural-comment--reply { margin: .65rem 0 0 1rem; border-left: 3px solid #e7f1eb; background: #fff; }
+.mural-comment-head { align-items: baseline; }
+.mural-comment p { margin: .4rem 0; line-height: 1.5; overflow-wrap: anywhere; }
+.mural-comment-form { display: grid; gap: .55rem; margin-top: .4rem !important; }
+.mural-text-danger { padding: .2rem 0; border: 0; color: #a33e36; background: transparent; font: inherit; cursor: pointer; }
+.mural-text-danger:hover { text-decoration: underline; }
+.mural-empty, .mural-empty-state { color: var(--ink-600); }
+.mural-empty-state { padding: 1.4rem; border: 1px dashed var(--line); border-radius: var(--radius-lg); text-align: center; }
+.mural-empty-state h3 { margin: 0 0 .4rem; color: var(--ink-900); }
+.mural-empty-state p { margin: 0; }
+.mural-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; color: var(--ink-600); font-size: .85rem; }
+.mural-pagination a { color: var(--green-800); font-weight: 700; }
+@media (max-width: 760px) { .turma-detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .mural-filters { grid-template-columns: 1fr; align-items: stretch; } .mural-filters > * { width: 100%; } }
+@media (max-width: 520px) { .turma-detail-header { flex-direction: column; } .turma-detail-actions { align-items: stretch; flex-direction: column; } .mural-heading, .mural-post-header { flex-direction: column; } .mural-post-actions { align-items: stretch; flex-direction: column; } .mural-post-actions > * { width: 100%; } .mural-post-actions button { max-width: 100%; } .mural-comment--reply { margin-left: .4rem; } }

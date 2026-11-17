@@ -11,6 +11,12 @@ services:
     sync: false
   - key: SECRET_KEY
     sync: false
+  - key: SUPABASE_URL
+    sync: false
+  - key: SUPABASE_STORAGE_BUCKET
+    sync: false
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    sync: false
   region: oregon
   buildCommand: ./build.sh
   startCommand: python -m gunicorn MultiWorking.asgi:application -k uvicorn.workers.UvicornWorker

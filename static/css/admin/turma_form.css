@@ -1,0 +1,16 @@
+.turma-form-page { width: 100%; max-width: 780px; margin: 0 auto; }
+.turma-form-card { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--card); box-shadow: 0 8px 26px rgba(23, 55, 42, .06); }
+.turma-form-card header { display: grid; gap: .35rem; margin-bottom: .4rem; }
+.turma-form-card h2 { font-size: 1.3rem; }
+.turma-form-card header > p:last-child { color: var(--ink-600); font-size: .9rem; }
+.turma-field { display: grid; gap: .4rem; min-width: 0; }
+.turma-field label { font-size: .85rem; font-weight: 700; }
+.turma-field input, .turma-field textarea { width: 100%; min-width: 0; padding: .7rem .75rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-900); background: #fff; font: inherit; }
+.turma-field input[type="checkbox"] { width: 1.1rem; min-width: 1.1rem; height: 1.1rem; padding: 0; accent-color: var(--green-accent); }
+.turma-field textarea { min-height: 7rem; resize: vertical; }
+.turma-field input:focus, .turma-field textarea:focus { border-color: var(--green-accent); outline: 3px solid rgba(63,143,79,.15); }
+.turma-field small { color: var(--ink-600); }
+.turma-field-error, .turma-form-errors { color: #9a342e; font-size: .8rem; }
+.turma-form-errors { padding: .75rem; border-radius: var(--radius-sm); background: #fff0ec; }
+.turma-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .6rem; margin-top: .5rem; }
+@media (max-width: 520px) { .turma-form-actions { flex-direction: column-reverse; } .turma-form-actions > * { width: 100%; } }

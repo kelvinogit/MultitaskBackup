@@ -1,0 +1,54 @@
+{% extends 'contabeis/base.html' %}
+{% load static %}
+
+{% block title %}Turmas{% endblock %}
+{% block page_title %}Turmas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/contabeis/turmas_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="turmas-page">
+  {% include 'contabeis/_turma_messages.html' %}
+  <header class="turmas-header">
+    <div>
+      <p class="turmas-eyebrow">Organização acadêmica</p>
+      <h2>Minhas turmas</h2>
+      <p>Crie uma turma ou acompanhe as que você já participa.</p>
+    </div>
+    <a class="turmas-primary-button" href="{% url 'core:turma_create' %}">+ Criar turma</a>
+  </header>
+
+  {% if turmas %}
+    <div class="turma-card-grid">
+      {% for turma in turmas %}
+      <article class="turma-card">
+        <div class="turma-card-heading">
+          <div>
+            <h3>{{ turma.nome }}</h3>
+            <span class="turma-status turma-status--{{ turma.status }}">{{ turma.get_status_display }}</span>
+          </div>
+          <span class="turma-member-count">{{ turma.membros_ativos }} membro{{ turma.membros_ativos|pluralize }}</span>
+        </div>
+        {% if turma.codigo %}<p class="turma-code">Código: {{ turma.codigo }}</p>{% endif %}
+        <p class="turma-description">{{ turma.descricao|default:'Sem descrição.'|truncatewords:28 }}</p>
+        <p class="turma-last-activity">Última atividade: {{ turma.atualizada_em|date:'d/m/Y H:i' }}</p>
+        <a class="turmas-secondary-button" href="{% url 'core:turma_detail' turma.pk %}">Abrir turma</a>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="turmas-empty">
+      <span aria-hidden="true">▤</span>
+      <h3>Você ainda não participa de uma turma</h3>
+      <p>Crie a primeira turma e convide colegas de {{ request.user.curso.nome }}.</p>
+      <a class="turmas-primary-button" href="{% url 'core:turma_create' %}">Criar primeira turma</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/contabeis/turmas_list.js' %}"></script>
+{% endblock %}

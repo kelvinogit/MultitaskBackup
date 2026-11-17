@@ -1,0 +1,20 @@
+.turmas-page { display: grid; gap: 1.25rem; }
+.turmas-header, .turma-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.turmas-header h2 { margin: 0; font-size: 1.45rem; }
+.turmas-header p:not(.turmas-eyebrow) { margin-top: .35rem; color: var(--muted); }
+.turmas-eyebrow { margin: 0 0 .25rem; color: var(--folha); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.turma-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+.turma-card { display: grid; align-content: start; gap: .8rem; min-width: 0; padding: 1.15rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 4px 18px rgba(23, 55, 42, .05); }
+.turma-card-heading h3 { margin: 0 0 .5rem; overflow-wrap: anywhere; font-size: 1.05rem; }
+.turma-member-count, .turma-code { color: var(--muted); font-size: .78rem; }
+.turma-description { margin: 0; color: var(--text); font-size: .9rem; overflow-wrap: anywhere; }
+.turma-last-activity { margin: 0; color: var(--muted); font-size: .75rem; }
+.turma-card .turmas-secondary-button { justify-self: start; margin-top: .25rem; }
+.turmas-empty { display: grid; justify-items: center; gap: .65rem; padding: 3rem 1.25rem; border: 1px dashed var(--line); border-radius: var(--radius); background: rgba(255,255,255,.65); text-align: center; }
+.turmas-empty > span { color: var(--folha); font-size: 2rem; }
+.turmas-empty h3, .turmas-empty p { margin: 0; }
+.turmas-empty p { color: var(--muted); }
+@media (max-width: 600px) {
+  .turmas-header { align-items: stretch; flex-direction: column; }
+  .turmas-header .turmas-primary-button { align-self: flex-start; }
+}

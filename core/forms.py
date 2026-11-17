@@ -1,5 +1,10 @@
 from django import forms
-from .models import Disciplina, Atividade, Projeto, ParticipacaoProjeto, Avaliacao
+from pathlib import Path
+from zipfile import BadZipFile, ZipFile
+from .models import (
+    Disciplina, Atividade, Projeto, ParticipacaoProjeto, Avaliacao, Turma,
+    PublicacaoTurma, ComentarioTurma,
+)
 
 class DisciplinaForm(forms.ModelForm):
     class Meta:
@@ -91,3 +96,136 @@ class LancarNotaForm(forms.ModelForm):
     class Meta:
         model = Avaliacao
         fields = ['nota']
+
+
+class TurmaForm(forms.ModelForm):
+    class Meta:
+        model = Turma
+        fields = [
+            'nome', 'descricao', 'codigo',
+            'membros_podem_anexar', 'membros_podem_publicar_avisos',
+        ]
+        widgets = {
+            'nome': forms.TextInput(attrs={'maxlength': 150}),
+            'descricao': forms.Textarea(attrs={'rows': 4}),
+            'codigo': forms.TextInput(attrs={'maxlength': 30}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['membros_podem_anexar'].label = 'Permitir anexos de membros'
+        self.fields['membros_podem_publicar_avisos'].label = 'Permitir avisos de membros'
+
+    def clean_codigo(self):
+        return self.cleaned_data['codigo'].strip().upper()
+
+
+class BuscaUsuarioTurmaForm(forms.Form):
+    busca = forms.CharField(
+        required=False,
+        max_length=120,
+        widget=forms.SearchInput(attrs={
+            'placeholder': 'Buscar por nome ou e-mail',
+            'autocomplete': 'off',
+        }),
+    )
+
+
+class EnviarConviteTurmaForm(forms.Form):
+    convidado_id = forms.IntegerField(widget=forms.HiddenInput)
+    mensagem = forms.CharField(
+        required=False,
+        max_length=500,
+        widget=forms.Textarea(attrs={
+            'rows': 2,
+            'placeholder': 'Mensagem opcional para o convite',
+        }),
+    )
+
+
+class PublicacaoTurmaForm(forms.ModelForm):
+    TAMANHO_MAXIMO_ARQUIVO = 6 * 1024 * 1024
+    TIPOS_COM_ARQUIVO = {
+        PublicacaoTurma.Tipo.SLIDE: {'.pptx'},
+        PublicacaoTurma.Tipo.PDF: {'.pdf'},
+        PublicacaoTurma.Tipo.DOCUMENTO: {'.docx'},
+    }
+    arquivo = forms.FileField(
+        required=False,
+        help_text='PDF, PowerPoint ou Word; tamanho máximo de 6 MB.',
+        widget=forms.ClearableFileInput(attrs={'accept': '.pdf,.pptx,.docx'}),
+    )
+
+    class Meta:
+        model = PublicacaoTurma
+        fields = ['tipo', 'titulo', 'conteudo', 'url']
+        widgets = {
+            'titulo': forms.TextInput(attrs={'maxlength': 180}),
+            'conteudo': forms.Textarea(attrs={'rows': 5, 'maxlength': 10000}),
+            'url': forms.URLInput(attrs={'maxlength': 500, 'placeholder': 'https://'}),
+        }
+
+    def clean(self):
+        dados = super().clean()
+        tipo = dados.get('tipo')
+        conteudo = (dados.get('conteudo') or '').strip()
+        url = (dados.get('url') or '').strip()
+        arquivo = self.files.get('arquivo')
+        nome_arquivo = arquivo.name if arquivo else getattr(self.instance, 'arquivo_nome', '')
+        extensao = Path(nome_arquivo).suffix.lower()
+
+        if tipo in self.TIPOS_COM_ARQUIVO:
+            if not arquivo and not getattr(self.instance, 'arquivo_path', ''):
+                self.add_error('arquivo', 'Anexe o arquivo correspondente ao tipo escolhido.')
+            if extensao not in self.TIPOS_COM_ARQUIVO[tipo]:
+                self.add_error('arquivo', 'A extensão do arquivo não corresponde ao tipo escolhido.')
+            if arquivo:
+                if arquivo.size > self.TAMANHO_MAXIMO_ARQUIVO:
+                    self.add_error('arquivo', 'O arquivo deve ter no máximo 6 MB.')
+                elif not self._assinatura_valida(arquivo, extensao):
+                    self.add_error('arquivo', 'O conteúdo não corresponde a um arquivo válido desse tipo.')
+        elif arquivo:
+            self.add_error('arquivo', 'Escolha Slide, PDF ou Documento para anexar um arquivo.')
+        elif getattr(self.instance, 'arquivo_path', ''):
+            self.add_error('tipo', 'Para manter o anexo, mantenha o tipo correspondente ao arquivo.')
+
+        if tipo == PublicacaoTurma.Tipo.LINK and not url:
+            self.add_error('url', 'Informe o endereço do link.')
+        elif tipo not in self.TIPOS_COM_ARQUIVO and tipo != PublicacaoTurma.Tipo.LINK and not conteudo:
+            self.add_error('conteudo', 'Escreva o conteúdo da publicação.')
+        if tipo != PublicacaoTurma.Tipo.LINK and url:
+            self.add_error('url', 'Links devem ser publicados como “Link externo”.')
+        return dados
+
+    @staticmethod
+    def _assinatura_valida(arquivo, extensao):
+        try:
+            if extensao == '.pdf':
+                return arquivo.read(5) == b'%PDF-'
+            arquivo.seek(0)
+            with ZipFile(arquivo) as pacote:
+                nomes = set(pacote.namelist())
+                if '[Content_Types].xml' not in nomes:
+                    return False
+                if extensao == '.pptx':
+                    return 'ppt/presentation.xml' in nomes
+                if extensao == '.docx':
+                    return 'word/document.xml' in nomes
+                return False
+        except (BadZipFile, OSError):
+            return False
+        finally:
+            arquivo.seek(0)
+
+
+class ComentarioTurmaForm(forms.ModelForm):
+    class Meta:
+        model = ComentarioTurma
+        fields = ['conteudo']
+        widgets = {
+            'conteudo': forms.Textarea(attrs={
+                'rows': 2,
+                'maxlength': 3000,
+                'placeholder': 'Escreva um comentário acadêmico…',
+            }),
+        }

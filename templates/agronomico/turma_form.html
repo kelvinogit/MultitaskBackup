@@ -1,0 +1,42 @@
+{% extends 'agronomico/base.html' %}
+{% load static %}
+
+{% block title %}{% if turma %}Editar turma{% else %}Criar turma{% endif %}{% endblock %}
+{% block page_title %}{% if turma %}Editar turma{% else %}Nova turma{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agro/turma_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="turma-form-page">
+  {% include 'agronomico/_turma_messages.html' %}
+  <form class="turma-form-card" method="post" novalidate>
+    {% csrf_token %}
+    <header>
+      <p class="turmas-eyebrow">Dados da turma</p>
+      <h2>{% if turma %}Atualize as informações{% else %}Organize seus colegas{% endif %}</h2>
+      <p>Você será definido como proprietário da turma.</p>
+    </header>
+
+    {% if form.non_field_errors %}<div class="turma-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+    <div class="turma-field{% if field.errors %} has-error{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}<span class="turma-field-error">{{ error }}</span>{% endfor %}
+    </div>
+    {% endfor %}
+
+    <footer class="turma-form-actions">
+      <a class="turmas-secondary-button" href="{% if turma %}{% url 'core:turma_detail' turma.pk %}{% else %}{% url 'core:turmas_list' %}{% endif %}">Cancelar</a>
+      <button class="turmas-primary-button" type="submit" data-disable-submit>Salvar turma</button>
+    </footer>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/agro/turma_form.js' %}"></script>
+{% endblock %}

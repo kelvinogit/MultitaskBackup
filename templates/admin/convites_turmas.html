@@ -1,0 +1,66 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Convites para turmas{% endblock %}
+{% block page_title %}Convites para turmas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin/convites_turmas.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="convites-page">
+  {% include 'admin/_turma_messages.html' %}
+  <header class="convites-header">
+    <p class="turmas-eyebrow">Participação</p>
+    <h2>Convites recebidos</h2>
+    <p>Você só entra em uma turma depois de aceitar o convite.</p>
+  </header>
+
+  <article class="convites-card">
+    <h3>Pendentes</h3>
+    {% if convites_pendentes %}
+    <ul class="convite-list">
+      {% for convite in convites_pendentes %}
+      <li class="convite-item">
+        <div class="convite-item-main">
+          <span class="turma-status turma-status--pendente">Pendente</span>
+          <h4>{{ convite.turma.nome }}</h4>
+          <p>{{ convite.turma.descricao|default:'Sem descrição.' }}</p>
+          <small>Convidado por {{ convite.enviado_por.nome }} em {{ convite.enviado_em|date:'d/m/Y H:i' }}</small>
+          {% if convite.mensagem %}<blockquote>{{ convite.mensagem }}</blockquote>{% endif %}
+          <small>Prazo para responder: {{ convite.expira_em|date:'d/m/Y H:i' }}</small>
+        </div>
+        <div class="convite-actions">
+          <form method="post" action="{% url 'core:convite_responder' convite.pk 'aceitar' %}">
+            {% csrf_token %}<button class="turmas-primary-button" type="submit" data-disable-submit>Aceitar</button>
+          </form>
+          <form method="post" action="{% url 'core:convite_responder' convite.pk 'recusar' %}" data-confirm="Recusar este convite?">
+            {% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Recusar</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="turma-inline-note">Você não tem convites pendentes.</p>{% endif %}
+  </article>
+
+  <article class="convites-card">
+    <h3>Histórico</h3>
+    {% if convites_historico %}
+    <ul class="convite-history-list">
+      {% for convite in convites_historico %}
+      <li>
+        <span><strong>{{ convite.turma.nome }}</strong><small>{{ convite.enviado_em|date:'d/m/Y' }} · {{ convite.get_status_display }} · por {{ convite.enviado_por.nome }}</small></span>
+        <span class="turma-status turma-status--{{ convite.status }}">{{ convite.get_status_display }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="turma-inline-note">Seu histórico de convites aparecerá aqui.</p>{% endif %}
+  </article>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admin/convites_turmas.js' %}"></script>
+{% endblock %}

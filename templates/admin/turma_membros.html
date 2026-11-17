@@ -1,0 +1,93 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Membros de {{ turma.nome }}{% endblock %}
+{% block page_title %}Membros e convites{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin/turma_membros.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="turma-members-page">
+  {% include 'admin/_turma_messages.html' %}
+  <header class="turma-members-header">
+    <div><p class="turmas-eyebrow">{{ turma.nome }}</p><h2>Gerenciar participantes</h2></div>
+    <a class="turmas-secondary-button" href="{% url 'core:turma_detail' turma.pk %}">Voltar à turma</a>
+  </header>
+
+  <article class="turma-members-card">
+    <h3>Membros ativos</h3>
+    <ul class="turma-member-list">
+      {% for participacao in participacoes %}
+      <li>
+        <span class="turma-avatar">{{ participacao.usuario.nome|slice:':1'|upper }}</span>
+        <span class="turma-member-name"><strong>{{ participacao.usuario.nome }}</strong><small>{{ participacao.get_papel_display }}</small></span>
+        {% if participacao.papel != 'proprietario' %}
+        <form method="post" action="{% url 'core:turma_membro_remover' turma.pk participacao.pk %}" data-confirm="Remover {{ participacao.usuario.nome }} desta turma?">
+          {% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Remover</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="turma-members-card" data-turma-search
+           data-search-url="{% url 'core:turma_buscar_usuarios' turma.pk %}"
+           data-invite-url="{% url 'core:turma_convidar' turma.pk %}">
+    <h3>Convidar usuários de {{ request.user.curso.nome }}</h3>
+    <p class="turma-help">Pesquise por nome ou e-mail. Os resultados mostram apenas o nome de contas ativas do seu curso.</p>
+    <form class="turma-search-form" method="get" data-user-search-form>
+      <label for="{{ busca_form.busca.id_for_label }}">Buscar usuário</label>
+      {{ busca_form.busca }}
+      <button class="turmas-primary-button" type="submit">Buscar</button>
+    </form>
+    <span hidden data-csrf-source>{% csrf_token %}</span>
+    <p class="turma-search-feedback" data-user-search-feedback role="status" aria-live="polite"></p>
+    {% if termo_busca and termo_busca|length < 2 %}<p class="turma-inline-note" data-user-search-short>Digite pelo menos dois caracteres.</p>{% endif %}
+    {% if termo_busca|length >= 2 %}
+      {% if resultados_busca %}
+      <ul class="turma-search-results" data-user-search-results aria-label="Resultados da busca">
+        {% for resultado in resultados_busca %}
+        <li>
+          <span class="turma-search-identity"><strong>{{ resultado.usuario.nome }}</strong><small><span class="turma-account-status" aria-hidden="true"></span>Conta ativa · {{ resultado.estado_rotulo }}</small></span>
+          {% if resultado.pode_convidar and turma.status == 'ativa' %}
+          <form method="post" action="{% url 'core:turma_convidar' turma.pk %}">
+            {% csrf_token %}<input type="hidden" name="convidado_id" value="{{ resultado.usuario.pk }}">
+            <button class="turmas-primary-button" type="submit" data-disable-submit>Enviar convite</button>
+          </form>
+          {% else %}
+          <button class="turmas-primary-button" type="button" disabled>{{ resultado.estado_rotulo }}</button>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="turma-inline-note" data-user-search-empty>Nenhum usuário de {{ request.user.curso.nome }} encontrado.</p>{% endif %}
+    {% endif %}
+  </article>
+
+  <article class="turma-members-card">
+    <h3>Histórico de convites</h3>
+    {% if convites %}
+    <ul class="turma-invitation-list">
+      {% for convite in convites %}
+      <li>
+        <span><strong>{{ convite.convidado.nome }}</strong><small>Enviado em {{ convite.enviado_em|date:'d/m/Y H:i' }} · expira em {{ convite.expira_em|date:'d/m/Y H:i' }}</small></span>
+        <span class="turma-status turma-status--{{ convite.status }}">{{ convite.get_status_display }}</span>
+        {% if convite.status == 'pendente' %}
+        <form method="post" action="{% url 'core:convite_cancelar' turma.pk convite.pk %}" data-confirm="Cancelar este convite?">
+          {% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Cancelar convite</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="turma-inline-note">Ainda não há convites enviados.</p>{% endif %}
+  </article>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admin/turma_membros.js' %}"></script>
+{% endblock %}

@@ -8,12 +8,13 @@
 
 <!-- CSS base do módulo Administração (sidebar, header, tokens, etc.) -->
 <link rel="stylesheet" href="{% static 'css/admin/base.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin/turmas.css' %}">
+<link rel="stylesheet" href="{% static 'css/admin/notificacoes_turmas.css' %}">
 
 <!-- Cada tela injeta seu próprio CSS aqui -->
 {% block extra_css %}{% endblock %}
 </head>
 <body>
-{% csrf_token %}
 <div class="app-shell">
 
   <!-- ===================== SIDEBAR ===================== -->
@@ -33,6 +34,18 @@
       <a href="{% url 'core:calendario' %}" class="nav-item {% if request.resolver_match.url_name == 'calendario' %}is-active{% endif %}" data-nav="calendario">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>Calendário</span>
+      </a>
+      <a href="{% url 'core:turmas_list' %}" class="nav-item {% if request.resolver_match.url_name == 'turmas_list' or request.resolver_match.url_name == 'turma_create' or request.resolver_match.url_name == 'turma_detail' or request.resolver_match.url_name == 'turma_edit' or request.resolver_match.url_name == 'turma_membros' %}is-active{% endif %}" data-nav="turmas">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z" stroke="currentColor" stroke-width="1.7"/><path d="M4 5.5v16M9 8h7M9 12h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Turmas</span>
+      </a>
+      <a href="{% url 'core:convites_turmas' %}" class="nav-item {% if request.resolver_match.url_name == 'convites_turmas' or request.resolver_match.url_name == 'convite_responder' %}is-active{% endif %}" data-nav="convites">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M5 12.5 9.5 17 19 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Convites</span>
+      </a>
+      <a href="{% url 'core:notificacoes_turmas' %}" class="nav-item {% if request.resolver_match.url_name == 'notificacoes_turmas' or request.resolver_match.url_name == 'notificacao_marcar_lida' %}is-active{% endif %}" data-nav="notificacoes">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Notificações</span><span class="nav-count" data-unread-count hidden>0</span>
       </a>
       <a href="{% url 'core:atividade_list' %}" class="nav-item {% if request.resolver_match.url_name == 'atividade_list' %}is-active{% endif %}" data-nav="atividades">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -79,8 +92,15 @@
   </main>
 </div>
 
+<div class="notificacao-toast" data-notification-toast hidden role="status" aria-live="polite" aria-atomic="true">
+  <a class="notificacao-toast-link" data-notification-toast-link href="{% url 'core:notificacoes_turmas' %}"><strong data-notification-toast-title></strong><span data-notification-toast-message></span></a>
+  <button class="notificacao-toast-close" type="button" data-notification-toast-close aria-label="Fechar aviso">×</button>
+</div>
+<span hidden data-csrf-source>{% csrf_token %}</span>
+<div hidden data-notification-socket data-enabled="{{ realtime_notifications_enabled|yesno:'true,false' }}" data-user-id="{{ request.user.pk }}" data-socket-path="/ws/agro/notificacoes/" data-notifications-url="{% url 'core:notificacoes_turmas' %}" data-unread-url="{% url 'core:notificacoes_contagem' %}" data-unread-count="0"></div>
 <!-- JS base (ex.: interações comuns da sidebar/avatar) -->
 <script src="{% static 'js/admin/base.js' %}"></script>
+<script src="{% static 'js/admin/notificacoes_turmas.js' %}"></script>
 
 <!-- Cada tela injeta seu próprio JS aqui -->
 {% block extra_js %}{% endblock %}

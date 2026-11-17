@@ -42,6 +42,8 @@ CSRF_TRUSTED_ORIGINS = ['https://caterer-superman-maturely.ngrok-free.dev',]
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
+    'channels',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -79,12 +81,39 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.realtime_notifications',
             ],
         },
     },
 ]
 
 WSGI_APPLICATION = 'MultiWorking.wsgi.application'
+ASGI_APPLICATION = 'MultiWorking.asgi.application'
+
+# Redis coordena mensagens entre os processos que atendem HTTP e WebSocket.
+# Sem REDIS_URL, o modo em memória serve apenas para desenvolvimento local.
+REDIS_URL = env.str('REDIS_URL', default='')
+REALTIME_NOTIFICATIONS_ENABLED = bool(REDIS_URL or DEBUG)
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {'hosts': [REDIS_URL]},
+        },
+    }
+elif DEBUG:
+    CHANNEL_LAYERS = {
+        'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'},
+    }
+else:
+    # O site segue funcionando; avisos em tempo real ficam desativados até
+    # configurar REDIS_URL no ambiente publicado.
+    CHANNEL_LAYERS = {}
+
+# Credenciais usadas exclusivamente pelo backend para acessar o bucket privado.
+SUPABASE_URL = env.str('SUPABASE_URL', default='').rstrip('/')
+SUPABASE_STORAGE_BUCKET = env.str('SUPABASE_STORAGE_BUCKET', default='')
+SUPABASE_SERVICE_ROLE_KEY = env.str('SUPABASE_SERVICE_ROLE_KEY', default='')
 
 
 # Database

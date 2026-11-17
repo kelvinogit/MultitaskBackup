@@ -167,6 +167,21 @@ a { color: inherit; }
 }
 .nav-item.is-active .nav-icon { color: var(--terra); }
 
+.nav-count {
+  display: inline-grid;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  padding: 0 .25rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--mata);
+  background: var(--palha);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.nav-count[hidden] { display: none; }
+
 .nav-icon { color: var(--palha); }
 
 .sidebar-footer {
@@ -323,6 +338,62 @@ a { color: inherit; }
   color: var(--mata);
 }
 .badge--alerta { background: var(--palha-clara); color: var(--terra); }
+
+.turma-messages { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.turma-message { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.turma-message--success { border-color: #a9cfad; color: #245d31; background: #edf7ec; }
+.turma-message--error { border-color: #e8b5a8; color: #8a3026; background: #fff0ec; }
+.turma-message--info { border-color: #b9d3df; color: #28556a; background: #eef7fb; }
+
+.turmas-primary-button, .turmas-secondary-button, .turma-danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.5rem;
+  padding: .55rem .9rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: 600 .85rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.turmas-primary-button { color: #214d2b; border-color: #b6d2ad; background: #e2f1df; }
+.turmas-primary-button:hover:not(:disabled) { border-color: #8dbb82; background: #d2e9cc; }
+.turmas-secondary-button { color: var(--mata); border-color: var(--line); background: #fff; }
+.turmas-secondary-button:hover { border-color: var(--folha); background: var(--folha-clara); }
+.turma-danger-button { color: #87362e; border-color: #e9c1ba; background: #fff0ed; }
+.turma-danger-button:hover:not(:disabled) { border-color: #d99b91; background: #fbe1dc; }
+.turmas-primary-button:active:not(:disabled), .turmas-secondary-button:active, .turma-danger-button:active:not(:disabled) { transform: translateY(1px); }
+.turmas-primary-button:disabled, .turma-danger-button:disabled { color: #59665c; border-color: #d6dfd0; background: #edf0eb; cursor: not-allowed; }
+.turmas-primary-button[aria-busy="true"]::after, .turma-danger-button[aria-busy="true"]::after {
+  width: .8rem; height: .8rem; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; content: ""; animation: turma-spin .7s linear infinite;
+}
+@keyframes turma-spin { to { transform: rotate(360deg); } }
+
+.turma-status { display: inline-flex; align-items: center; padding: .22rem .6rem; border-radius: 999px; color: #31543a; background: var(--folha-clara); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.turma-status--arquivada, .turma-status--cancelado, .turma-status--expirado { color: #6b6251; background: #eee9dd; }
+.turma-status--pendente { color: #805d17; background: var(--palha-clara); }
+.turma-status--recusado { color: #863b32; background: #f9e5df; }
+.turma-status--aceito { color: #245d31; background: #e2f1df; }
+.turma-account-status { display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; border-radius: 50%; background: #3f8f4f; }
+.turma-search-feedback[hidden] { display: none; }
+.turma-search-feedback[data-state="loading"]::before {
+  display: inline-block; width: .75rem; height: .75rem; margin-right: .4rem; border: 2px solid var(--line);
+  border-top-color: var(--folha); border-radius: 50%; content: ""; vertical-align: -.1rem; animation: turma-spin .7s linear infinite;
+}
+.turma-search-feedback[data-state="error"] { color: #87362e; }
+.turma-search-identity { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.turma-search-identity small { color: var(--muted); font-size: .75rem; }
+.turma-invite-result-form { flex-shrink: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .turmas-primary-button, .turmas-secondary-button, .turma-danger-button { transition: none; }
+  .turmas-primary-button[aria-busy="true"]::after, .turma-danger-button[aria-busy="true"]::after,
+  .turma-search-feedback[data-state="loading"]::before { animation: none; }
+}
 
 .btn {
   display: inline-flex;

@@ -1,0 +1,186 @@
+{% extends 'agronomico/base.html' %}
+{% load static %}
+
+{% block title %}{{ turma.nome }}{% endblock %}
+{% block page_title %}Detalhes da turma{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/agro/turma_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="turma-detail-page">
+  {% include 'agronomico/_turma_messages.html' %}
+  <header class="turma-detail-header">
+    <div>
+      <p class="turmas-eyebrow">Turma de Agronomia</p>
+      <h2>{{ turma.nome }}</h2>
+      <p>{{ turma.descricao|default:'Esta turma ainda não tem descrição.' }}</p>
+    </div>
+    <span class="turma-status turma-status--{{ turma.status }}">{{ turma.get_status_display }}</span>
+  </header>
+
+  <div class="turma-detail-grid">
+    <article class="turma-detail-card">
+      <h3>Informações</h3>
+      {% if turma.codigo %}<p><strong>Código:</strong> {{ turma.codigo }}</p>{% endif %}
+      <p><strong>Proprietário:</strong> {{ turma.proprietario.nome }}</p>
+      <p><strong>Anexos por membros:</strong> {% if turma.membros_podem_anexar %}permitidos{% else %}somente o proprietário{% endif %}</p>
+      <p><strong>Avisos por membros:</strong> {% if turma.membros_podem_publicar_avisos %}permitidos{% else %}somente o proprietário{% endif %}</p>
+      <p><strong>Criada em:</strong> {{ turma.criada_em|date:'d/m/Y H:i' }}</p>
+      <p><strong>Atualizada em:</strong> {{ turma.atualizada_em|date:'d/m/Y H:i' }}</p>
+      {% if e_proprietario and turma.status == 'ativa' %}
+      <div class="turma-detail-actions">
+        <a class="turmas-secondary-button" href="{% url 'core:turma_edit' turma.pk %}">Editar turma</a>
+        <a class="turmas-primary-button" href="{% url 'core:turma_membros' turma.pk %}">Gerenciar membros e convites</a>
+      </div>
+      {% endif %}
+      {% if e_proprietario and turma.status == 'ativa' %}
+      <form method="post" action="{% url 'core:turma_arquivar' turma.pk %}" data-confirm="Arquivar esta turma? Os convites pendentes serão cancelados e o conteúdo ficará disponível somente para consulta.">
+        {% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Arquivar turma</button>
+      </form>
+      {% elif not e_proprietario and turma.status == 'ativa' %}
+      <form method="post" action="{% url 'core:turma_sair' turma.pk %}" data-confirm="Deseja sair desta turma?">
+        {% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Sair da turma</button>
+      </form>
+      {% endif %}
+    </article>
+
+    <article class="turma-detail-card">
+      <div class="turma-section-heading">
+        <h3>Membros</h3><span>{{ participacoes|length }}</span>
+      </div>
+      <ul class="turma-member-list">
+        {% for participacao in participacoes %}
+        <li>
+          <span class="turma-avatar">{{ participacao.usuario.nome|slice:':1'|upper }}</span>
+          <span><strong>{{ participacao.usuario.nome }}</strong><small>{{ participacao.get_papel_display }}</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+
+  <section class="mural-panel" aria-labelledby="mural-title">
+    <div class="mural-heading">
+      <div>
+        <p class="turmas-eyebrow">Conteúdo acadêmico</p>
+        <h2 id="mural-title">Mural da turma</h2>
+        <p>Compartilhe anotações, avisos e links relacionados aos estudos.</p>
+      </div>
+      <span class="mural-count">Publicações: {{ publicacoes.paginator.count }}</span>
+    </div>
+
+    {% if turma.status == 'ativa' %}
+    <details class="mural-composer">
+      <summary class="turmas-primary-button">Criar publicação</summary>
+      <form method="post" enctype="multipart/form-data" action="{% url 'core:turma_publicacao_criar' turma.pk %}" class="mural-form" data-publication-form data-has-file="false">
+        {% csrf_token %}
+        <div class="mural-field"><label for="id_tipo">Tipo</label>{{ publicacao_form.tipo }}</div>
+        <div class="mural-field"><label for="id_titulo">Título (opcional)</label>{{ publicacao_form.titulo }}</div>
+        <div class="mural-field"><label for="id_conteudo">Texto</label>{{ publicacao_form.conteudo }}</div>
+        <div class="mural-field" data-publication-url-field><label for="id_url">Link externo</label>{{ publicacao_form.url }}</div>
+        <div class="mural-field" data-publication-file-field><label for="id_arquivo">Anexo (PDF, PPTX ou DOCX; máximo 6 MB)</label>{{ publicacao_form.arquivo }}<small>O arquivo ficará no bucket privado da turma.</small></div>
+        <button class="turmas-primary-button" type="submit" data-disable-submit>Publicar no mural</button>
+      </form>
+    </details>
+    {% else %}
+    <p class="mural-readonly-note">Esta turma está arquivada. O mural está disponível somente para consulta.</p>
+    {% endif %}
+
+    <form method="get" class="mural-filters" role="search">
+      <div class="mural-field"><label for="mural-busca">Buscar no mural</label><input id="mural-busca" name="busca" type="search" value="{{ busca_publicacoes }}" maxlength="100" placeholder="Título, texto ou autor"></div>
+      <div class="mural-field"><label for="mural-tipo">Tipo de publicação</label>
+        <select id="mural-tipo" name="tipo">
+          <option value="">Todos os tipos</option>
+          {% for valor, rotulo in tipos_publicacao %}<option value="{{ valor }}" {% if filtro_tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="turmas-secondary-button" type="submit">Filtrar</button>
+      {% if busca_publicacoes or filtro_tipo %}<a class="mural-clear-filter" href="{% url 'core:turma_detail' turma.pk %}">Limpar filtros</a>{% endif %}
+    </form>
+
+    <div class="mural-feed">
+      {% for publicacao in publicacoes %}
+      <article class="mural-post {% if publicacao.fixada %}mural-post--pinned{% endif %}" id="publicacao-{{ publicacao.pk }}">
+        <header class="mural-post-header">
+          <div class="mural-author">
+            <span class="turma-avatar" aria-hidden="true">{{ publicacao.autor.nome|slice:':1'|upper }}</span>
+            <span><strong>{{ publicacao.autor.nome }}</strong><small>{{ publicacao.get_tipo_display }} · {{ publicacao.criada_em|date:'d/m/Y H:i' }}</small></span>
+          </div>
+          {% if publicacao.fixada %}<span class="mural-pinned-label">Fixada</span>{% endif %}
+        </header>
+        {% if publicacao.titulo %}<h3>{{ publicacao.titulo }}</h3>{% endif %}
+        {% if publicacao.conteudo %}<div class="mural-post-content">{{ publicacao.conteudo|linebreaksbr }}</div>{% endif %}
+        {% if publicacao.url %}<p><a class="mural-external-link" href="{{ publicacao.url }}" target="_blank" rel="noopener noreferrer">Abrir link externo <span aria-hidden="true">↗</span></a></p>{% endif %}
+        {% if publicacao.arquivo_path %}<p><a class="mural-file-link" href="{% url 'core:turma_arquivo_baixar' turma.pk publicacao.pk %}">Baixar anexo: {{ publicacao.arquivo_nome }}</a></p>{% endif %}
+
+        {% if turma.status == 'ativa' %}
+        <div class="mural-post-actions">
+          {% if e_proprietario %}
+          <form method="post" action="{% url 'core:turma_publicacao_fixar' turma.pk publicacao.pk %}">{% csrf_token %}<button class="turmas-secondary-button" type="submit">{% if publicacao.fixada %}Desafixar{% else %}Fixar{% endif %}</button></form>
+          {% endif %}
+          {% if publicacao.autor_id == user.pk or e_proprietario %}
+          <details class="mural-inline-edit"><summary>Editar</summary>
+            <form method="post" enctype="multipart/form-data" action="{% url 'core:turma_publicacao_editar' turma.pk publicacao.pk %}" class="mural-form" data-publication-form data-has-file="{% if publicacao.arquivo_path %}true{% else %}false{% endif %}">{% csrf_token %}
+              <div class="mural-field"><label for="tipo-{{ publicacao.pk }}">Tipo</label><select id="tipo-{{ publicacao.pk }}" name="tipo">{% for valor, rotulo in tipos_publicacao %}<option value="{{ valor }}" {% if publicacao.tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></div>
+              <div class="mural-field"><label for="titulo-{{ publicacao.pk }}">Título</label><input id="titulo-{{ publicacao.pk }}" name="titulo" maxlength="180" value="{{ publicacao.titulo }}"></div>
+              <div class="mural-field"><label for="conteudo-{{ publicacao.pk }}">Texto</label><textarea id="conteudo-{{ publicacao.pk }}" name="conteudo" maxlength="10000" rows="4">{{ publicacao.conteudo }}</textarea></div>
+              <div class="mural-field" data-publication-url-field><label for="url-{{ publicacao.pk }}">Link</label><input id="url-{{ publicacao.pk }}" name="url" type="url" maxlength="500" value="{{ publicacao.url }}"></div>
+              <div class="mural-field" data-publication-file-field><label for="arquivo-{{ publicacao.pk }}">Substituir anexo (máximo 6 MB)</label><input id="arquivo-{{ publicacao.pk }}" name="arquivo" type="file" accept=".pdf,.pptx,.docx">{% if publicacao.arquivo_path %}<small>Anexo atual: {{ publicacao.arquivo_nome }}. Selecione outro arquivo para substituí-lo.</small>{% endif %}</div>
+              <button class="turmas-primary-button" type="submit" data-disable-submit>Salvar edição</button>
+            </form>
+          </details>
+          <form method="post" action="{% url 'core:turma_publicacao_excluir' turma.pk publicacao.pk %}" data-confirm="Excluir esta publicação e seus comentários?">{% csrf_token %}<button class="turma-danger-button" type="submit" data-disable-submit>Excluir</button></form>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <section class="mural-comments" aria-label="Comentários">
+          <h4>Comentários <span>{{ publicacao.total_comentarios }}</span></h4>
+          {% for comentario in publicacao.comentarios.all %}
+            {% if not comentario.resposta_a_id %}
+            <article class="mural-comment" id="comentario-{{ comentario.pk }}">
+              <div class="mural-comment-head"><strong>{{ comentario.autor.nome }}</strong><time datetime="{{ comentario.criada_em|date:'c' }}">{{ comentario.criada_em|date:'d/m/Y H:i' }}</time></div>
+              <p>{{ comentario.conteudo|linebreaksbr }}</p>
+              {% if turma.status == 'ativa' %}
+              <details class="mural-reply"><summary>Responder</summary><form method="post" action="{% url 'core:turma_comentario_criar' turma.pk publicacao.pk %}" class="mural-form">{% csrf_token %}<input type="hidden" name="resposta_a" value="{{ comentario.pk }}"><label for="resposta-{{ comentario.pk }}">Sua resposta</label><textarea id="resposta-{{ comentario.pk }}" name="conteudo" maxlength="3000" rows="2" required></textarea><button class="turmas-secondary-button" type="submit" data-disable-submit>Enviar resposta</button></form></details>
+              {% endif %}
+              {% if comentario.autor_id == user.pk or e_proprietario %}{% if turma.status == 'ativa' %}
+              <details class="mural-inline-edit"><summary>Editar comentário</summary><form method="post" action="{% url 'core:turma_comentario_editar' turma.pk comentario.pk %}" class="mural-form">{% csrf_token %}<textarea name="conteudo" maxlength="3000" rows="2" required>{{ comentario.conteudo }}</textarea><button class="turmas-secondary-button" type="submit" data-disable-submit>Salvar comentário</button></form></details>
+              <form method="post" action="{% url 'core:turma_comentario_excluir' turma.pk comentario.pk %}" data-confirm="Excluir este comentário e as respostas?">{% csrf_token %}<button class="mural-text-danger" type="submit">Excluir</button></form>
+              {% endif %}{% endif %}
+              {% for resposta in comentario.respostas.all %}
+              <article class="mural-comment mural-comment--reply" id="comentario-{{ resposta.pk }}">
+                <div class="mural-comment-head"><strong>{{ resposta.autor.nome }}</strong><time datetime="{{ resposta.criada_em|date:'c' }}">{{ resposta.criada_em|date:'d/m/Y H:i' }}</time></div>
+                <p>{{ resposta.conteudo|linebreaksbr }}</p>
+                {% if resposta.autor_id == user.pk or e_proprietario %}{% if turma.status == 'ativa' %}
+                <details class="mural-inline-edit"><summary>Editar resposta</summary><form method="post" action="{% url 'core:turma_comentario_editar' turma.pk resposta.pk %}" class="mural-form">{% csrf_token %}<textarea name="conteudo" maxlength="3000" rows="2" required>{{ resposta.conteudo }}</textarea><button class="turmas-secondary-button" type="submit" data-disable-submit>Salvar resposta</button></form></details>
+                <form method="post" action="{% url 'core:turma_comentario_excluir' turma.pk resposta.pk %}" data-confirm="Excluir esta resposta?">{% csrf_token %}<button class="mural-text-danger" type="submit">Excluir</button></form>
+                {% endif %}{% endif %}
+              </article>
+              {% endfor %}
+            </article>
+            {% endif %}
+          {% empty %}<p class="mural-empty">Ainda não há comentários nesta publicação.</p>{% endfor %}
+          {% if turma.status == 'ativa' %}
+          <form method="post" action="{% url 'core:turma_comentario_criar' turma.pk publicacao.pk %}" class="mural-comment-form">{% csrf_token %}<label for="comentario-novo-{{ publicacao.pk }}">Adicionar comentário</label><textarea id="comentario-novo-{{ publicacao.pk }}" name="conteudo" maxlength="3000" rows="2" required placeholder="Escreva uma contribuição relacionada ao conteúdo"></textarea><button class="turmas-secondary-button" type="submit" data-disable-submit>Comentar</button></form>
+          {% endif %}
+        </section>
+      </article>
+      {% empty %}<div class="mural-empty-state"><h3>Nenhuma publicação ainda</h3><p>As publicações acadêmicas desta turma aparecerão aqui.</p></div>{% endfor %}
+    </div>
+    {% if publicacoes.has_other_pages %}
+    <nav class="mural-pagination" aria-label="Paginação do mural">
+      {% if publicacoes.has_previous %}<a href="?{% if busca_publicacoes %}busca={{ busca_publicacoes|urlencode }}&amp;{% endif %}{% if filtro_tipo %}tipo={{ filtro_tipo|urlencode }}&amp;{% endif %}pagina={{ publicacoes.previous_page_number }}">Anterior</a>{% endif %}
+      <span>Página {{ publicacoes.number }} de {{ publicacoes.paginator.num_pages }}</span>
+      {% if publicacoes.has_next %}<a href="?{% if busca_publicacoes %}busca={{ busca_publicacoes|urlencode }}&amp;{% endif %}{% if filtro_tipo %}tipo={{ filtro_tipo|urlencode }}&amp;{% endif %}pagina={{ publicacoes.next_page_number }}">Próxima</a>{% endif %}
+    </nav>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/agro/turma_detail.js' %}"></script>
+{% endblock %}
